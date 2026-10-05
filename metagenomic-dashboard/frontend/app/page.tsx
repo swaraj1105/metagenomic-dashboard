@@ -85,7 +85,8 @@ export default function Dashboard() {
       });
     }
 
-    return result;
+    // Performance Fix: Only render the top 100 rows to prevent browser freezing
+    return result.slice(0, 100);
   }, [data, searchTerm, showOnlySignificant, sortConfig]);
 
   const requestSort = (key: string) => {
@@ -101,6 +102,7 @@ export default function Dashboard() {
     const headers = ["Taxon", "Log2FC", "Mean_Env1", "Mean_Env2", "P_Value", "Padj", "Significant"];
     const csvRows = [headers.join(",")];
     
+    // Exports the FULL dataset, not just the sliced 100 rows
     data.forEach(row => {
       const values = [row.taxon, row.log2fc, row.mean_env1, row.mean_env2, row.p_value, row.padj, row.significant];
       csvRows.push(values.join(","));
@@ -292,10 +294,10 @@ export default function Dashboard() {
                       <ReferenceLine x={1} stroke="#64748B" strokeDasharray="3 3" />
                       <ReferenceLine x={-1} stroke="#64748B" strokeDasharray="3 3" />
                       <ReferenceLine y={1.3} stroke="#64748B" strokeDasharray="3 3" />
-                      <Scatter name="Taxa" data={data}>
-                        {data.map((entry, index) => (
+                      <Scatter name="Taxa" data={data.slice(0, 500)} isAnimationActive={false}>
+                         {data.slice(0, 500).map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={getDotColor(entry.log2fc, entry.significant)} className="transition-opacity hover:opacity-80" />
-                        ))}
+                           ))}
                       </Scatter>
                     </ScatterChart>
                   </ResponsiveContainer>
@@ -317,13 +319,13 @@ export default function Dashboard() {
                   </div>
                   
                   <div className="flex-1 overflow-y-auto p-3 space-y-1.5 min-h-[350px] max-h-[400px] custom-scrollbar">
-                    {data.map((row, idx) => {
+                    {/* Performance Fix: Render top 100 and swap <motion.div> for standard <div> */}
+                    {data.slice(0, 100).map((row, idx) => {
                       const op1 = Math.min((row.mean_env1 / 300), 1) * 100; 
                       const op2 = Math.min((row.mean_env2 / 300), 1) * 100;
                       
                       return (
-                        <motion.div 
-                          initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.02 }}
+                        <div 
                           key={idx} className="grid grid-cols-3 gap-2 items-center text-sm p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
                         >
                           <div className="truncate pl-1 text-slate-300 font-medium">{row.taxon}</div>
@@ -333,14 +335,14 @@ export default function Dashboard() {
                           <div className="h-6 rounded-md shadow-inner relative overflow-hidden bg-slate-900">
                              <div className="absolute inset-0" style={{ backgroundColor: `color-mix(in srgb, #F472B6 ${op2}%, transparent)`}}></div>
                           </div>
-                        </motion.div>
+                        </div>
                       )
                     })}
                   </div>
                 </div>
               </section>
 
-              {/* NEW: Interactive Data Grid */}
+              {/* Interactive Data Grid */}
               <section className="col-span-1 lg:col-span-2 bg-slate-900 rounded-2xl shadow-xl p-6 border border-slate-800">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                   <div className="flex items-center gap-3">
