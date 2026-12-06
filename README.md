@@ -110,7 +110,13 @@ npm run dev
 
 Open http://localhost:3000. Requires Node.js 20.9 or newer.
 
-> **Note:** the frontend currently calls the hosted Render backend (`https://metagenomic-dashboard.onrender.com`), set in `frontend/app/page.tsx`. To use your local backend, change that URL to `http://127.0.0.1:8000`. The free Render instance can take a while to wake up on the first request.
+By default the frontend calls the hosted Render backend (`https://metagenomic-dashboard.onrender.com`). To use your local backend, copy `frontend/.env.example` to `frontend/.env.local`, which sets:
+
+```
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+Restart `npm run dev` after changing it. The free Render instance can take a while to wake up on the first request.
 
 ## Limitations
 
