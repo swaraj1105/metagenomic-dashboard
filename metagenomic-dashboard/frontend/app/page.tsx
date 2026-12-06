@@ -6,6 +6,10 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Responsive
 import { motion, AnimatePresence } from "framer-motion";
 import { toPng } from "html-to-image";
 
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "https://metagenomic-dashboard.onrender.com"
+).replace(/\/$/, "");
+
 export default function Dashboard() {
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<any[] | null>(null);
@@ -41,7 +45,7 @@ export default function Dashboard() {
     formData.append("file", file);
 
     try {
-      const response = await fetch("https://metagenomic-dashboard.onrender.com/api/analyze", {
+      const response = await fetch(`${API_URL}/api/analyze`, {
         method: "POST",
         body: formData,
       });
